@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>好友生日提醒</title>
+    <style>
+      :root {
+        --bg: #f6efe6;
+        --panel: rgba(255, 250, 245, 0.88);
+        --ink: #1e2a27;
+        --soft: #6e6259;
+        --accent: #d66b42;
+        --accent-deep: #1b4332;
+        --line: #dccbbd;
+        --warm: #fff1e6;
+        --hot: #ffd8cf;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(214, 107, 66, 0.15), transparent 28%),
+          radial-gradient(circle at right 20%, rgba(27, 67, 50, 0.12), transparent 22%),
+          linear-gradient(180deg, #f6efe6 0%, #efe5d8 100%);
+      }
+
+      .page {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 28px 20px 36px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+
+      .hero-main,
+      .hero-side,
+      .card {
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: 22px;
+        box-shadow: 0 16px 38px rgba(68, 40, 24, 0.08);
+        backdrop-filter: blur(10px);
+      }
+
+      .hero-main {
+        padding: 28px;
+      }
+
+      .hero-side {
+        padding: 24px;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        font-family: "Iowan Old Style", "Songti SC", serif;
+        font-weight: 700;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 4vw, 3.4rem);
+        line-height: 1.05;
+      }
+
+      h2 {
+        font-size: 1.2rem;
+        margin-bottom: 14px;
+      }
+
+      .subtitle {
+        margin-top: 14px;
+        color: var(--soft);
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .stat {
+        padding: 14px;
+        border-radius: 18px;
+        background: white;
+        border: 1px solid var(--line);
+      }
+
+      .stat-label {
+        font-size: 0.82rem;
+        color: var(--soft);
+      }
+
+      .stat-value {
+        margin-top: 6px;
+        font-size: 1.6rem;
+        font-weight: 700;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 18px;
+      }
+
+      .card {
+        padding: 22px;
+      }
+
+      form {
+        display: grid;
+        gap: 12px;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 0.92rem;
+        color: var(--soft);
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        font: inherit;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 88px;
+      }
+
+      .three {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 0 2px;
+        color: var(--ink);
+      }
+
+      .toggle input {
+        width: auto;
+      }
+
+      .actions,
+      .top-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      button,
+      .download-link {
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 16px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      button.primary {
+        background: var(--accent);
+        color: white;
+      }
+
+      button.secondary,
+      .download-link {
+        background: white;
+        color: var(--accent-deep);
+        border: 1px solid var(--line);
+      }
+
+      .tip {
+        margin-top: 14px;
+        color: var(--soft);
+        line-height: 1.7;
+      }
+
+      .status {
+        min-height: 48px;
+        margin-bottom: 14px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        border: 1px dashed var(--line);
+        background: rgba(255, 255, 255, 0.6);
+        color: var(--soft);
+        line-height: 1.6;
+      }
+
+      .status.success {
+        background: rgba(27, 67, 50, 0.08);
+        color: var(--accent-deep);
+      }
+
+      .status.error {
+        background: rgba(214, 107, 66, 0.1);
+        color: #8c2b14;
+      }
+
+      .table-wrap {
+        overflow: auto;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 860px;
+        background: white;
+      }
+
+      th,
+      td {
+        padding: 14px 12px;
+        vertical-align: top;
+        border-bottom: 1px solid #efe2d7;
+        text-align: left;
+      }
+
+      th {
+        position: sticky;
+        top: 0;
+        background: #fff8f2;
+        color: var(--soft);
+        font-size: 0.9rem;
+      }
+
+      tr.tone-hot {
+        background: var(--hot);
+      }
+
+      tr.tone-warm {
+        background: var(--warm);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .badge.on {
+        background: rgba(27, 67, 50, 0.12);
+        color: var(--accent-deep);
+      }
+
+      .badge.off {
+        background: rgba(214, 107, 66, 0.12);
+        color: #8c2b14;
+      }
+
+      .mini-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .mini-actions button {
+        padding: 8px 12px;
+        font-weight: 600;
+      }
+
+      @media (max-width: 980px) {
+        .hero,
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          padding: 16px 14px 24px;
+        }
+
+        .stats,
+        .three {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="hero-main">
+          <h1>好友生日提醒</h1>
+          <p class="subtitle">
+            录入好友生日、喜欢的东西和礼物想法；页面里直接看可视化表格，并导出 Excel。
+            点击“同步到苹果日历”后，会写入一个专用日历：<strong>{{ calendar_name }}</strong>，
+            事件默认提前 5 天提醒。
+          </p>
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-label">好友总数</div>
+              <div class="stat-value" id="stat-total">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">30 天内</div>
+              <div class="stat-value" id="stat-upcoming">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">提醒已开启</div>
+              <div class="stat-value" id="stat-reminders">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">下一位生日</div>
+              <div class="stat-value" id="stat-next">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-side">
+          <h2>导出与同步</h2>
+          <div class="top-actions">
+            <button class="primary" id="export-btn">导出 Excel 与 ICS</button>
+            <button class="secondary" id="sync-btn">同步到苹果日历</button>
+          </div>
+          <p class="tip">
+            首次同步时，macOS 会弹出日历权限授权。同步会重建一个自动生成的生日日历，避免重复导入。
+          </p>
+          <div class="top-actions">
+            <a class="download-link" href="/downloads/好友生日资料.xlsx">下载 Excel</a>
+            <a class="download-link" href="/downloads/好友生日提醒.ics">下载 ICS 备份</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="card">
+          <h2 id="form-title">新增好友</h2>
+          <form id="friend-form">
+            <input type="hidden" id="friend-id" />
+
+            <label>
+              姓名
+              <input id="name" required placeholder="例如：小雨" />
+            </label>
+
+            <div class="three">
+              <label>
+                出生年份
+                <input id="birth-year" type="number" placeholder="可不填" />
+              </label>
+              <label>
+                生日月份
+                <input id="birth-month" type="number" min="1" max="12" required />
+              </label>
+              <label>
+                生日日期
+                <input id="birth-day" type="number" min="1" max="31" required />
+              </label>
+            </div>
+
+            <label>
+              喜欢的东西
+              <textarea id="favorites" placeholder="例如：抹茶甜点、黑胶唱片、银饰"></textarea>
+            </label>
+
+            <label>
+              礼物想法
+              <textarea id="gift-ideas" placeholder="例如：咖啡礼盒、演出门票、护手霜"></textarea>
+            </label>
+
+            <label>
+              备注
+              <textarea id="notes" placeholder="例如：今年想送实用一点，不喜欢太花哨"></textarea>
+            </label>
+
+            <label class="toggle">
+              <input id="reminder-enabled" type="checkbox" checked />
+              为这个好友开启生日提醒
+            </label>
+
+            <div class="actions">
+              <button class="primary" type="submit">保存好友</button>
+              <button class="secondary" type="button" id="reset-btn">重置表单</button>
+            </div>
+          </form>
+        </aside>
+
+        <section class="card">
+          <h2>可视化表格</h2>
+          <div class="status" id="status-box">准备就绪。你可以先录入好友资料。</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>姓名</th>
+                  <th>生日</th>
+                  <th>下次生日</th>
+                  <th>还有几天</th>
+                  <th>喜欢的东西</th>
+                  <th>礼物想法</th>
+                  <th>备注</th>
+                  <th>提醒</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <script>
+      const state = {
+        friends: [],
+        editingId: null,
+      };
+
+      const form = document.getElementById("friend-form");
+      const statusBox = document.getElementById("status-box");
+      const tableBody = document.getElementById("table-body");
+      const formTitle = document.getElementById("form-title");
+      let heartbeatTimer = null;
+
+      function setStatus(message, kind = "") {
+        statusBox.textContent = message;
+        statusBox.className = `status ${kind}`.trim();
+      }
+
+      function resetForm() {
+        form.reset();
+        document.getElementById("friend-id").value = "";
+        document.getElementById("reminder-enabled").checked = true;
+        state.editingId = null;
+        formTitle.textContent = "新增好友";
+      }
+
+      function fillForm(friend) {
+        document.getElementById("friend-id").value = friend.id;
+        document.getElementById("name").value = friend.name;
+        document.getElementById("birth-year").value = friend.birth_year || "";
+        document.getElementById("birth-month").value = friend.birth_month;
+        document.getElementById("birth-day").value = friend.birth_day;
+        document.getElementById("favorites").value = friend.favorites || "";
+        document.getElementById("gift-ideas").value = friend.gift_ideas || "";
+        document.getElementById("notes").value = friend.notes || "";
+        document.getElementById("reminder-enabled").checked = !!friend.reminder_enabled;
+        state.editingId = friend.id;
+        formTitle.textContent = `编辑：${friend.name}`;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderSummary(summary) {
+        document.getElementById("stat-total").textContent = summary.total;
+        document.getElementById("stat-upcoming").textContent = summary.upcoming_30;
+        document.getElementById("stat-reminders").textContent = summary.reminders_on;
+        document.getElementById("stat-next").textContent = summary.next_friend;
+      }
+
+      function renderTable() {
+        if (!state.friends.length) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="9" style="text-align:center;color:#6e6259;padding:28px 14px;">
+                还没有好友资料，先在左侧录入第一位好友。
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tableBody.innerHTML = state.friends
+          .map((friend) => {
+            const reminderClass = friend.reminder_enabled ? "on" : "off";
+            return `
+              <tr class="tone-${friend.tone}">
+                <td><strong>${friend.name}</strong></td>
+                <td>${friend.birthday_label}</td>
+                <td>${friend.next_birthday_label}</td>
+                <td>${friend.days_until}</td>
+                <td>${friend.favorites || "-"}</td>
+                <td>${friend.gift_ideas || "-"}</td>
+                <td>${friend.notes || "-"}</td>
+                <td><span class="badge ${reminderClass}">${friend.reminder_label}</span></td>
+                <td>
+                  <div class="mini-actions">
+                    <button class="secondary" type="button" data-edit="${friend.id}">编辑</button>
+                    <button class="secondary" type="button" data-delete="${friend.id}">删除</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        tableBody.querySelectorAll("[data-edit]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const friend = state.friends.find((item) => item.id === button.dataset.edit);
+            if (friend) fillForm(friend);
+          });
+        });
+
+        tableBody.querySelectorAll("[data-delete]").forEach((button) => {
+          button.addEventListener("click", async () => {
+            const friend = state.friends.find((item) => item.id === button.dataset.delete);
+            if (!friend) return;
+            const confirmed = window.confirm(`确定删除 ${friend.name} 吗？`);
+            if (!confirmed) return;
+            const response = await fetch(`/api/friends/${friend.id}`, { method: "DELETE" });
+            const data = await response.json();
+            if (!response.ok) {
+              setStatus(data.error || "删除失败。", "error");
+              return;
+            }
+            setStatus(`已删除 ${friend.name}。`, "success");
+            if (state.editingId === friend.id) resetForm();
+            await loadFriends();
+          });
+        });
+      }
+
+      async function loadFriends() {
+        const response = await fetch("/api/friends");
+        const data = await response.json();
+        state.friends = data.friends;
+        renderSummary(data.summary);
+        renderTable();
+      }
+
+      async function sendHeartbeat() {
+        try {
+          await fetch("/api/heartbeat", {
+            method: "POST",
+            keepalive: true,
+          });
+        } catch (error) {
+          console.error("heartbeat failed", error);
+        }
+      }
+
+      function startHeartbeat() {
+        if (heartbeatTimer) window.clearInterval(heartbeatTimer);
+        sendHeartbeat();
+        heartbeatTimer = window.setInterval(sendHeartbeat, 5 * 60 * 1000);
+      }
+
+      function collectPayload() {
+        return {
+          name: document.getElementById("name").value,
+          birth_year: document.getElementById("birth-year").value,
+          birth_month: document.getElementById("birth-month").value,
+          birth_day: document.getElementById("birth-day").value,
+          favorites: document.getElementById("favorites").value,
+          gift_ideas: document.getElementById("gift-ideas").value,
+          notes: document.getElementById("notes").value,
+          reminder_enabled: document.getElementById("reminder-enabled").checked,
+        };
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const friendId = document.getElementById("friend-id").value;
+        const method = friendId ? "PUT" : "POST";
+        const url = friendId ? `/api/friends/${friendId}` : "/api/friends";
+        const response = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(collectPayload()),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          setStatus(data.error || "保存失败。", "error");
+          return;
+        }
+        setStatus(friendId ? "好友资料已更新。" : "好友资料已新增。", "success");
+        resetForm();
+        await loadFriends();
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", resetForm);
+
+      document.getElementById("export-btn").addEventListener("click", async () => {
+        setStatus("正在生成 Excel 和 ICS 文件……");
+        const response = await fetch("/api/export", { method: "POST" });
+        const data = await response.json();
+        if (!response.ok) {
+          setStatus(data.error || "导出失败。", "error");
+          return;
+        }
+        setStatus(`导出完成：${data.paths.workbook}；备份文件：${data.paths.ics}`, "success");
+        renderSummary(data.summary);
+      });
+
+      document.getElementById("sync-btn").addEventListener("click", async () => {
+        setStatus("正在同步到苹果日历。首次运行时请留意系统授权提示……");
+        const response = await fetch("/api/sync-calendar", { method: "POST" });
+        const data = await response.json();
+        if (!response.ok) {
+          setStatus(data.error || "日历同步失败。", "error");
+          return;
+        }
+        setStatus(`${data.message}。Excel：${data.paths.workbook}`, "success");
+      });
+
+      loadFriends();
+      resetForm();
+      startHeartbeat();
+    </script>
+  </body>
+</html>
